@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#101711">
+  <meta name="description" content="THE LAST EDEN — a mobile-first first-person survival experience in an abandoned industrial greenhouse.">
+  <title>THE LAST EDEN</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <div id="game">
+    <div id="loading" class="overlay"><div class="brand">THE LAST EDEN</div><div class="loading-line"><i></i></div><p>RESTORING THE GREENHOUSE</p></div>
+    <div id="hud" class="hidden">
+      <header class="topbar"><div class="brand-small">THE LAST EDEN <span>FIELD LOG</span></div><button id="pauseBtn" class="icon-btn" aria-label="Pause">Ⅱ</button></header>
+      <section class="status-panel">
+        <div class="stat"><span>HEALTH</span><b id="healthValue">100</b><div class="meter"><i id="healthBar"></i></div></div>
+        <div class="stat"><span>STAMINA</span><b id="staminaValue">100</b><div class="meter"><i id="staminaBar"></i></div></div>
+        <div class="stat"><span>WATER</span><b id="waterValue">78</b><div class="meter"><i id="waterBar"></i></div></div>
+      </section>
+      <div class="objective"><small>CURRENT OBJECTIVE</small><strong id="objectiveText">Search the greenhouse for supplies</strong></div>
+      <div class="crosshair">+</div>
+      <div id="toast" class="toast"></div>
+      <div id="prompt" class="prompt"></div>
+      <div class="weapon-panel"><div><small>SELECTED</small><strong id="weaponName">RIFLE</strong></div><div class="ammo"><b id="ammoValue">30</b><span>/ <i id="reserveValue">90</i></span></div></div>
+      <div class="mobile-controls">
+        <div id="joystick" class="joystick"><div id="stick" class="stick"></div></div>
+        <div class="look-hint">DRAG RIGHT SIDE TO LOOK</div>
+        <div class="action-buttons">
+          <button id="interactBtn">USE</button><button id="reloadBtn">RELOAD</button><button id="fireBtn" class="fire">FIRE</button>
+          <button id="aimBtn">AIM</button><button id="sprintBtn">RUN</button><button id="weaponBtn">NEXT</button>
+        </div>
+      </div>
+    </div>
+    <div id="pauseMenu" class="overlay hidden"><div class="menu-card"><div class="brand">THE LAST EDEN</div><p class="eyebrow">FIELD PAUSED</p><button id="resumeBtn" class="primary">RESUME</button><button id="restartBtn">RESTART SESSION</button><p class="fine">A place reclaimed by nature. A place that does not want you here.</p></div></div>
+    <div id="error" class="overlay hidden"><div class="menu-card"><div class="brand">COULD NOT START</div><p id="errorText"></p><p class="fine">Open this project from a web server that supports JavaScript modules.</p></div></div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
