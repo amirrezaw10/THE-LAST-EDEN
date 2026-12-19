@@ -106,7 +106,9 @@ function createCorridors(){
   for(const x of [-5,5]){const w=new THREE.Mesh(new THREE.BoxGeometry(.35,4,20),wall);w.position.set(x,2,0);group.add(w);}
   for(let z=-9;z<=9;z+=4){const p=new THREE.Mesh(new THREE.BoxGeometry(10,.22,.22),rust);p.position.set(0,3.8,z);group.add(p);}
   for(let z=-7;z<=7;z+=5){cylinder(-4.5,2.8,z,.13,.13,9,rust,group);cylinder(4.5,2.8,z,.1,.1,9,material(0x69715e),group);}
-  box(0,1.4,-32,2.8,2.8,.3,rust);
+  box(-1.25,1.4,-32,.25,2.8,.3,rust);
+  box(1.25,1.4,-32,.25,2.8,.3,rust);
+  box(0,2.82,-32,2.8,.16,.3,rust);
   // connecting passage from greenhouse end into corridor.
   addPickup('corridor-water','water',-3,.5,-26,'Water bottle');
   addPickup('corridor-ammo','ammo',3,.5,-31,'Pistol ammunition');
