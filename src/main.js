@@ -199,7 +199,7 @@ function interact(){
   if(!best){if(player.position.z<-17&&state.objective===0){state.objective=1;toast('OBJECTIVE UPDATED: ENTER THE CORRIDORS');updateHUD();return;}if(player.position.z<-38&&state.objective===1){state.objective=2;toast('WAREHOUSE REACHED');updateHUD();return;}toast('NOTHING TO INTERACT WITH');return;}
   state.collected.add(best.id);scene.remove(best.mesh);
   if(best.type==='water'){state.water=clamp(state.water+35,0,100);toast('WATER COLLECTED +35');}
-  if(best.type==='ammo'){state.reserve+=best.id.includes('pistol')?12:24;toast('AMMUNITION COLLECTED');}
+  if(best.type==='ammo'){const target=best.id.includes('pistol')?weapons[1]:weapons[0];target.reserve+=best.id.includes('pistol')?12:24;toast('AMMUNITION COLLECTED');}
   if(best.type==='med'){state.health=clamp(state.health+40,0,100);toast('MEDICAL SUPPLIES USED +40');}
   updateHUD();
 }
