@@ -16,10 +16,10 @@ const state = {
   objective:0, collected:new Set(), defeated:0
 };
 const weapons = [
-  {name:'RIFLE',mag:30,rate:115,damage:34,spread:.012,reserve:90},
-  {name:'PISTOL',mag:12,rate:260,damage:24,spread:.018,reserve:48},
-  {name:'SHOTGUN',mag:6,rate:720,damage:15,spread:.105,reserve:24},
-  {name:'MELEE',mag:1,rate:560,damage:48,spread:0,reserve:0}
+  {name:'RIFLE',mag:30,ammo:30,reserve:90,rate:115,damage:34,spread:.012},
+  {name:'PISTOL',mag:12,ammo:12,reserve:48,rate:260,damage:24,spread:.018},
+  {name:'SHOTGUN',mag:6,ammo:6,reserve:24,rate:720,damage:15,spread:.105},
+  {name:'MELEE',mag:1,ammo:1,reserve:0,rate:560,damage:48,spread:0}
 ];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let scene,camera,renderer,clock,player,weaponRig,raycaster,worldObjects=[],enemies=[],pickups=[],interactables=[];
@@ -34,7 +34,7 @@ function updateHUD(){
   ui.stamina.textContent=Math.ceil(state.stamina);ui.staminaBar.style.width=state.stamina+'%';
   ui.water.textContent=Math.ceil(state.water);ui.waterBar.style.width=state.water+'%';
   const w=weapons[state.weapon];ui.weapon.textContent=w.name;
-  ui.ammo.textContent=state.weapon===3?'—':state.ammo;ui.reserve.textContent=state.weapon===3?'':state.reserve;
+  ui.ammo.textContent=state.weapon===3?'—':w.ammo;ui.reserve.textContent=state.weapon===3?'':w.reserve;
   ui.objective.textContent=state.objective===0?'Search the greenhouse for supplies':state.objective===1?'Reach the industrial corridor':'Find the warehouse exit route';
 }
 function material(color,roughness=1,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness});}
@@ -91,8 +91,9 @@ function createGreenhouse(){
   box(0,.04,0,2.6,.08,2.8,material(0x393c31),tent);
   for(let i=0;i<5;i++)box(7.2+(i%2)*1.1,.45,6+Math.floor(i/2)*.8,.85,.85,.8,material(0x69543d));
   // Door to industrial corridor at far end.
-  box(0,1.5,-17.8,2.6,3,.25,rust);
-  box(0,1.45,-17.62,1.7,2.7,.08,material(0x252d27));
+  box(-1.18,1.5,-17.8,.24,3,.25,rust);
+  box(1.18,1.5,-17.8,.24,3,.25,rust);
+  box(0,2.92,-17.8,2.6,.22,.25,rust);
   addPickup('water-start','water',-6,.45,1,'Water bottle');
   addPickup('ammo-start','ammo',-8,.45,-4,'Rifle ammunition');
   addPickup('med-start','med',7,.45,-5,'Medical pouch');
@@ -173,8 +174,8 @@ function onResize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerH
 function shoot(){
   if(state.paused)return;const w=weapons[state.weapon],now=performance.now();
   if(now-state.lastShot<w.rate)return;state.lastShot=now;
-  if(state.weapon!==3&&state.ammo<=0){toast('MAGAZINE EMPTY — RELOAD');return;}
-  if(state.weapon!==3)state.ammo--;
+  if(state.weapon!==3&&w.ammo<=0){toast('MAGAZINE EMPTY — RELOAD');return;}
+  if(state.weapon!==3)w.ammo--;
   if(state.weapon===3){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const candidates=enemies.filter(e=>e.alive).map(e=>e.group);const hit=raycaster.intersectObjects(candidates,true)[0];if(hit){const e=enemies.find(v=>v.group===hit.object.parent||v.group===hit.object.parent?.parent);if(e)damageEnemy(e,w.damage);}else toast('MELEE SWING');}
   else{
     const spread=state.aiming?w.spread*.42:w.spread;
@@ -188,10 +189,10 @@ function shoot(){
 }
 function damageEnemy(e,amount){e.hp-=amount;toast('HOSTILE HIT');if(e.hp<=0){e.alive=false;scene.remove(e.group);state.defeated++;toast('HOSTILE DOWN');if(state.defeated>=2)state.objective=1;updateHUD();}}
 function reload(){
-  if(state.weapon===3)return;const w=weapons[state.weapon];if(state.ammo>=w.mag||state.reserve<=0){toast('CANNOT RELOAD');return;}
-  const amount=Math.min(w.mag-state.ammo,state.reserve);state.ammo+=amount;state.reserve-=amount;updateHUD();toast('RELOADED');
+  if(state.weapon===3)return;const w=weapons[state.weapon];if(w.ammo>=w.mag||w.reserve<=0){toast('CANNOT RELOAD');return;}
+  const amount=Math.min(w.mag-w.ammo,w.reserve);w.ammo+=amount;w.reserve-=amount;updateHUD();toast('RELOADED');
 }
-function nextWeapon(){state.weapon=(state.weapon+1)%weapons.length;state.ammo=weapons[state.weapon].mag;state.reserve=weapons[state.weapon].reserve;updateHUD();toast(weapons[state.weapon].name+' EQUIPPED');}
+function nextWeapon(){state.weapon=(state.weapon+1)%weapons.length;updateHUD();toast(weapons[state.weapon].name+' EQUIPPED');}
 function interact(){
   let best=null,bestD=2.7;
   for(const p of pickups){if(state.collected.has(p.id))continue;const d=player.position.distanceTo(p.mesh.position);if(d<bestD){best=p;bestD=d;}}
